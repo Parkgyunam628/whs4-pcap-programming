@@ -43,6 +43,7 @@ void got_packet(u_char *args, const struct pcap_pkthdr *header,
     switch(ip->iph_protocol) {                                 
         case IPPROTO_TCP:
             printf("   Protocol: TCP\n");
+            // TODO: 여기를 추가해야 함
             return;
         case IPPROTO_UDP:
             printf("   Protocol: UDP\n");
@@ -62,11 +63,11 @@ int main()
   pcap_t *handle;
   char errbuf[PCAP_ERRBUF_SIZE];
   struct bpf_program fp;
-  char filter_exp[] = "icmp";
+  char filter_exp[] = "tcp port 8080";
   bpf_u_int32 net;
 
   // Step 1: Open live pcap session on NIC with name enp0s3
-  handle = pcap_open_live("enp0s3", BUFSIZ, 1, 1000, errbuf);
+  handle = pcap_open_live("enp0s5", BUFSIZ, 1, 1000, errbuf);
 
   // Step 2: Compile filter_exp into BPF psuedo-code
   pcap_compile(handle, &fp, filter_exp, 0, net);
