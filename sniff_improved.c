@@ -32,6 +32,8 @@ void got_packet(u_char *args, const struct pcap_pkthdr *header,
 {
   struct ethheader *eth = (struct ethheader *)packet;
   // TODO: DataLink Layer Header 정보를 출력해야 함
+  printf("--------------------------------\n");
+  printf("----------Frame Header----------\n");
   printf("Src MAC: ");
   for(int i = 0; i <= 5; i++) {
     printf("%02x", eth->ether_shost[i]);
@@ -42,19 +44,25 @@ void got_packet(u_char *args, const struct pcap_pkthdr *header,
     printf("%02x", eth->ether_dhost[i]);
     if(i < 5) printf(":");
   }
+  printf("\n");
 
   if (ntohs(eth->ether_type) == 0x0800) { // 0x0800 is IP type
     struct ipheader * ip = (struct ipheader *)
                            (packet + sizeof(struct ethheader)); 
-
-    printf("       From: %s\n", inet_ntoa(ip->iph_sourceip));   
-    printf("         To: %s\n", inet_ntoa(ip->iph_destip));    
+    printf("----------Packet Header---------\n");
+    printf("Src IP: %s\n", inet_ntoa(ip->iph_sourceip));   
+    printf("Dst IP: %s\n", inet_ntoa(ip->iph_destip));    
 
     /* determine protocol */
     switch(ip->iph_protocol) {                                 
         case IPPROTO_TCP:
-            printf("   Protocol: TCP\n");
+            printf("---------Segment Header---------\n");
             // TODO: Transport Layer 및 Application Layer 정보를 출력해야 함
+            // IP Length는 4bytes WORD 단위
+            int ip_header_len = ip->iph_ihl * 4;
+            struct tcpheader *tcp = (struct tcpheader *)(packet + sizeof(struct ethheader) + ip_header_len);
+            printf("Src Port: %d\n", ntohs(tcp->tcp_sport));
+            printf("Dst Port: %d\n", ntohs(tcp->tcp_dport));
             return;
         case IPPROTO_UDP:
             printf("   Protocol: UDP\n");
