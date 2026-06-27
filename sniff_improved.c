@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <pcap.h>
 #include <arpa/inet.h>
-
+#include "myheader.h"
 
 /* Ethernet header */
 struct ethheader {
@@ -31,6 +31,17 @@ void got_packet(u_char *args, const struct pcap_pkthdr *header,
                               const u_char *packet)
 {
   struct ethheader *eth = (struct ethheader *)packet;
+  // TODO: DataLink Layer Header 정보를 출력해야 함
+  printf("Src MAC: ");
+  for(int i = 0; i <= 5; i++) {
+    printf("%02x", eth->ether_shost[i]);
+    if(i < 5) printf(":");
+  }
+  printf("\nDst MAC: ");
+  for(int i = 0; i <= 5; i++) {
+    printf("%02x", eth->ether_dhost[i]);
+    if(i < 5) printf(":");
+  }
 
   if (ntohs(eth->ether_type) == 0x0800) { // 0x0800 is IP type
     struct ipheader * ip = (struct ipheader *)
@@ -43,7 +54,7 @@ void got_packet(u_char *args, const struct pcap_pkthdr *header,
     switch(ip->iph_protocol) {                                 
         case IPPROTO_TCP:
             printf("   Protocol: TCP\n");
-            // TODO: 여기를 추가해야 함
+            // TODO: Transport Layer 및 Application Layer 정보를 출력해야 함
             return;
         case IPPROTO_UDP:
             printf("   Protocol: UDP\n");
