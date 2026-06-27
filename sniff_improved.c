@@ -32,7 +32,6 @@ void got_packet(u_char *args, const struct pcap_pkthdr *header,
 {
   struct ethheader *eth = (struct ethheader *)packet;
   // TODO: DataLink Layer Header 정보를 출력해야 함
-  printf("--------------------------------\n");
   printf("----------Frame Header----------\n");
   printf("Src MAC: ");
   for(int i = 0; i <= 5; i++) {
@@ -61,8 +60,20 @@ void got_packet(u_char *args, const struct pcap_pkthdr *header,
             // IP Length는 4bytes WORD 단위
             int ip_header_len = ip->iph_ihl * 4;
             struct tcpheader *tcp = (struct tcpheader *)(packet + sizeof(struct ethheader) + ip_header_len);
+            printf("Protocol: TCP\n");
             printf("Src Port: %d\n", ntohs(tcp->tcp_sport));
             printf("Dst Port: %d\n", ntohs(tcp->tcp_dport));
+
+            printf("----------HTTP Message----------\n");
+            int tcp_header_len = TH_OFF(tcp) * 4;
+            const u_char *message = packet + sizeof(struct ethheader) + ip_header_len + tcp_header_len;
+            int message_len = ntohs(ip->iph_len) - ip_header_len - tcp_header_len;
+            if(message_len > 0) {
+              for(int i = 0; i < message_len; i++) 
+                printf("%c", message[i]);
+            } else printf("No Messages here.\n");
+
+            printf("--------------------------------\n\n\n\n\n");
             return;
         case IPPROTO_UDP:
             printf("   Protocol: UDP\n");
