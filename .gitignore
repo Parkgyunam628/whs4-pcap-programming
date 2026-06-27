@@ -1,0 +1,8 @@
+*.o
+*.out
+sniff_improved
+pcap_parser
+a.out
+*.pcap
+.vscode/
+.DS_Store
